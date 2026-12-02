@@ -77,11 +77,21 @@ namespace Praenaris.Extensions
 
 		#region Parsers
 
+			public static string ToLanguageName(this SystemLanguage language) => language.ToString();
+
 			public static string ToCultureCode(this SystemLanguage language) =>
 				(CultureCodes.TryGetValue(language, out string code) ? code : null);
 
-			public static SystemLanguage ToSystemLanguage(this string cultureCode) =>
+			public static SystemLanguage ToSystemLanguageAsLanguageName(this string languageName) =>
+				((Enum.TryParse(languageName, out SystemLanguage language) && (language.ToLanguageName() == languageName)) ? language : SystemLanguage.Unknown);
+
+			public static SystemLanguage ToSystemLanguageAsCulturalCode(this string cultureCode) =>
 				(cultureCode.TryParseCultureCode(out SystemLanguage language) ? language : SystemLanguage.Unknown);
+
+		#endregion
+
+
+		#region Privates
 
 			public static bool TryParseCultureCode(this string cultureCode, out SystemLanguage language)
 			{
