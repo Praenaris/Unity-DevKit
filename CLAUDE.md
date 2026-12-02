@@ -27,7 +27,7 @@ When working locally (on the maintainer's machine, not in a cloud session), **ne
   - **Major**: never; only the maintainer bumps it.
   - One bump per set of changes, not per edit. Compare `package.json` with the committed one (`git diff -- package.json`) and the latest tag (`git tag --sort=-v:refname | head -1`): if the working tree already carries an uncommitted bump, the new changes share it, only raised from patch to minor if they need it. If the version is ahead of the latest tag because of an unpushed commit, ask whether to bump again.
   - Say which bump you made and why in the summary.
-- **Pushing is releasing.** `.github/workflows/auto-merge-and-tag.yml` runs on every push to any branch: if no `v<version>` tag exists, it merges the pushed branch into `master`, tags it, and the tag triggers `auto-sign.yml` (signs the package with the Unity UPM CLI and creates a GitHub Release). OpenUPM picks the tag up from there. So, outside cloud sessions (see below), **never push unless asked**, and a push without a version bump releases nothing.
+- **Pushing is releasing.** `.github/workflows/auto-merge-and-tag.yml` runs on every push to `develop`: if no `v<version>` tag exists, it merges `develop` into `master`, tags it and dispatches `auto-sign.yml` on the tag (a tag pushed with the `GITHUB_TOKEN` doesn't trigger workflows by itself; it signs the package with the Unity UPM CLI and creates a GitHub Release). OpenUPM picks the tag up from there. So, outside cloud sessions (see below), **never push unless asked**, and a push without a version bump releases nothing.
 - Commit messages: one imperative sentence, no prefix and no body, often joining two changes with a comma ("Add PlayerPrefs Editor tool, import FloatingBob miscellany script", "Fix LayerMask Drawer, add With...() extensions to vectors"). Verbs in use: Add, Fix, Develop, Rework, Optimize, Change, Create, Update, Remove, Import.
 
 ### Cloud sessions
@@ -36,7 +36,7 @@ When running in a cloud session (Claude Code on the web, or any session that was
 - **At the start of every cloud session**, before anything else, merge the development branch into the session's branch to be up to date: `git fetch origin develop` then `git merge origin/develop`. Resolve conflicts if any, and report what came in.
 - **Stay on the session's own branch.** Work, commit and push freely there.
 - **Don't touch any other branch** unless explicitly asked: no checkout, commit, merge, push, rebase, delete or pull request on `develop`, `master` or anyone else's branch, and don't open, update or merge PRs on your own initiative either.
-- **Don't bump `package.json` `version` in a cloud session unless asked.** The auto-merge-and-tag workflow runs on pushes to *any* branch, so pushing the session's branch with a new, untagged version would merge it straight into `master` and publish a release. With the version left as merged from `develop` (already tagged), pushing the session branch releases nothing; the bump happens when the work lands on `develop`. Mention in the summary that the bump is still pending.
+- **Don't bump `package.json` `version` in a cloud session unless asked.** The auto-merge-and-tag workflow only runs on pushes to `develop`, but once the session's branch lands there a new, untagged version merges straight into `master` and publishes a release; the bump happens when the work lands on `develop`. Mention in the summary that the bump is still pending.
 
 
 ## Assemblies
