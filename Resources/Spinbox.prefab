@@ -624,6 +624,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1989011608439886222}
+  - component: {fileID: 4501789128064945722}
   - component: {fileID: 6504973450689405943}
   - component: {fileID: 1453297236098730502}
   - component: {fileID: 3983069610751393714}
@@ -656,6 +657,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 400, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4501789128064945722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6633209169564890574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 000bd15ba971fe9419d647a6daa9f64c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Windmill.GUI::SelectionHoverRelay
+  _logMask: -1
+  _targets:
+  - {fileID: 2383912529312159772}
+  - {fileID: 6710107762909135142}
 --- !u!114 &6504973450689405943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -700,6 +717,7 @@ MonoBehaviour:
   _previousButton: {fileID: 2383912529312159772}
   _nextButton: {fileID: 6710107762909135142}
   _labelText: {fileID: 1618477075599841017}
+  _loop: 1
   _selectedIndex: -1
   _emptyValue: (Empty)
   _options: []
