@@ -11,23 +11,45 @@ namespace Praenaris.GUI
 	{
 		[SerializeField] private Selectable[] _targets = { };
 
+		private ColorBlock[] _originalColors = null;
+
 
 		#region Events
 
-			public void OnSelect(BaseEventData eventData) => Relay(ExecuteEvents.pointerEnterHandler);
-			public void OnDeselect(BaseEventData eventData) => Relay(ExecuteEvents.pointerExitHandler);
+			private void OnDisable() => RestoreTargets();
+
+			public void OnSelect(BaseEventData eventData) => HighlightTargets();
+			public void OnDeselect(BaseEventData eventData) => RestoreTargets();
 
 		#endregion
 
 
 		#region Privates
 
-			private void Relay<T>(ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler
+			private void HighlightTargets()
 			{
-				PointerEventData pointerEventData = new(EventSystem.current);
-				foreach (Selectable target in _targets)
-					if (target != null)
-						ExecuteEvents.Execute(target.gameObject, pointerEventData, handler);
+				if (_originalColors != null) return;	// Already highlighted
+
+				_originalColors = new ColorBlock[_targets.Length];
+				for (int targetIndex = 0; targetIndex < _targets.Length; targetIndex++) {
+					Selectable target = _targets[targetIndex];
+					if (target != null) {
+						ColorBlock colors = target.colors;
+						_originalColors[targetIndex] = colors;
+						colors.normalColor = colors.highlightedColor;
+						target.colors = colors;
+					}
+				}
+			}
+
+			private void RestoreTargets()
+			{
+				if (_originalColors == null) return;	// Nothing to restore
+
+				for (int targetIndex = 0; targetIndex < Mathf.Min(_targets.Length, _originalColors.Length); targetIndex++)
+					if (_targets[targetIndex] != null)
+						_targets[targetIndex].colors = _originalColors[targetIndex];
+				_originalColors = null;
 			}
 
 		#endregion
