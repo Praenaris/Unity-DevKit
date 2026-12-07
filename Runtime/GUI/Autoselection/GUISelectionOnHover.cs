@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Praenaris.GUI
 {
 	[RequireComponent(typeof(Selectable))]
-	public class GUISelectOnHover : PossumBehaviour, IPointerEnterHandler
+	public class GUISelectionOnHover : PossumBehaviour, IPointerEnterHandler
 	{
 		private Selectable _selectable_internal = null;	// Caching only, use the property instead
 
