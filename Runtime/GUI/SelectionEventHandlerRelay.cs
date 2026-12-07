@@ -6,25 +6,28 @@ using UnityEngine;
 
 namespace Praenaris.GUI
 {
-	[RequireComponent(typeof(Selectable))]
-	public class GUISelectOnHover : PossumBehaviour, IPointerEnterHandler
+	public class SelectionEventHandlerRelay : PossumBehaviour, ISelectHandler, IDeselectHandler
 	{
-		private Selectable _selectable_internal = null;	// Caching only, use the property instead
+		[SerializeField] private Selectable[] _targets = { };
 
 
 		#region Events
 
-			public void OnPointerEnter(PointerEventData eventData)
-			{
-				EventSystem.current.SetSelectedGameObject(this.Selectable.gameObject);
-			}
+			public void OnSelect(BaseEventData eventData) => Relay(ExecuteEvents.pointerEnterHandler);
+			public void OnDeselect(BaseEventData eventData) => Relay(ExecuteEvents.pointerExitHandler);
 
 		#endregion
 
 
-		#region Properties
+		#region Privates
 
-			public Selectable Selectable => (_selectable_internal = GetComponentIfNull(_selectable_internal));
+			private void Relay<T>(ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler
+			{
+				PointerEventData pointerEventData = new(EventSystem.current);
+				foreach (Selectable target in _targets)
+					if (target != null)
+						ExecuteEvents.Execute(target.gameObject, pointerEventData, handler);
+			}
 
 		#endregion
 	}
