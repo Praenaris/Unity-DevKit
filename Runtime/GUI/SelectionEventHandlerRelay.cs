@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace Praenaris.GUI
 {
+	[RequireComponent(typeof(Selectable))]
 	public class SelectionEventHandlerRelay : PossumBehaviour, ISelectHandler, IDeselectHandler
 	{
 		[SerializeField] private Selectable[] _targets = { };
