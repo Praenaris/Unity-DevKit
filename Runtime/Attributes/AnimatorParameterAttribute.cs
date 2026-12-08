@@ -7,12 +7,19 @@ namespace Praenaris.Attributes
 	{
 		private readonly string _animatorFieldName;
 
-		public AnimatorParameterAttribute(string animatorFieldName)
-		{
-			_animatorFieldName = animatorFieldName;
-		}
 
-		public string AnimatorFieldName => _animatorFieldName;
+		#region Constructors
+
+			public AnimatorParameterAttribute(string animatorFieldName) => _animatorFieldName = animatorFieldName;
+
+		#endregion
+
+
+		#region Properties
+
+			public string AnimatorFieldName => _animatorFieldName;
+
+		#endregion
 	}
 }
 

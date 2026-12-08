@@ -12,17 +12,25 @@ namespace Praenaris.Editor.Attributes
 {
 	public abstract class AAnimatorControllerAttributeDrawer : ADropdownArrayAttributeDrawer
 	{
+		#region Publics
+
+			public static AnimatorController GetController(SerializedProperty property, string animatorFieldName)
+			{
+				SerializedProperty animatorProperty = property.FindSiblingProperty(animatorFieldName);
+				if ((animatorProperty == null) || (animatorProperty.objectReferenceValue is not Animator animator)) return null;
+
+				return GetController(animator.runtimeAnimatorController);
+			}
+
+		#endregion
+
+
 		#region Inheritables
 
 			protected override string[] GetItems(SerializedProperty property)
 			{
-				SerializedProperty animatorProperty = property.FindSiblingProperty(this.AnimatorFieldName);
-				if ((animatorProperty == null) || !(animatorProperty.objectReferenceValue is Animator animator)) return Array.Empty<string>();
-
-				AnimatorController controller = GetController(animator.runtimeAnimatorController);
-				if (controller == null) return Array.Empty<string>();
-
-				return GetItems(controller);
+				AnimatorController controller = GetController(property, this.AnimatorFieldName);
+				return ((controller == null) ? Array.Empty<string>() : GetItems(controller));
 			}
 
 			protected abstract string[] GetItems(AnimatorController controller);
