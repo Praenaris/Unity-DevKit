@@ -1,44 +1,28 @@
 ﻿#if UNITY_EDITOR
 
 
-using DragonResonance.Attributes;
-using Praenaris.Editor.Extensions;
+using Praenaris.Attributes;
 using System.Linq;
-using System;
 using UnityEditor.Animations;
 using UnityEditor;
-using UnityEngine;
 
 
-namespace DragonResonance.Editor.Attributes
+namespace Praenaris.Editor.Attributes
 {
 	[CustomPropertyDrawer(typeof(AnimatorParameterAttribute))]
-	public class AnimatorParameterAttributeDrawer : ADropdownArrayAttributeDrawer
+	public class AnimatorParameterAttributeDrawer : AAnimatorControllerAttributeDrawer
 	{
 		#region Inheritables
 
-			protected override string[] GetItems(SerializedProperty property)
-			{
-				string animatorFieldName = ((AnimatorParameterAttribute)base.attribute).AnimatorFieldName;
-				SerializedProperty animatorProperty = property.FindSiblingProperty(animatorFieldName);
-				if ((animatorProperty == null) || !(animatorProperty.objectReferenceValue is Animator animator)) return Array.Empty<string>();
-
-				AnimatorController controller = GetController(animator.runtimeAnimatorController);	// Read from the asset, an Animator lists no parameters until it plays
-				if (controller == null) return Array.Empty<string>();
-
-				return controller.parameters.Select(parameter => parameter.name).Prepend(string.Empty).ToArray();
-			}
+			protected override string[] GetItems(AnimatorController controller) =>
+				controller.parameters.Select(parameter => parameter.name).Prepend(string.Empty).ToArray();
 
 		#endregion
 
 
-		#region Privates
+		#region Properties
 
-			private static AnimatorController GetController(RuntimeAnimatorController runtimeController) => runtimeController switch {
-				AnimatorOverrideController overrideController => GetController(overrideController.runtimeAnimatorController),
-				AnimatorController controller => controller,
-				_ => null,
-			};
+			protected override string AnimatorFieldName => ((AnimatorParameterAttribute)base.attribute).AnimatorFieldName;
 
 		#endregion
 	}

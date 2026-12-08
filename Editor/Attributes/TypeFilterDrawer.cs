@@ -8,7 +8,7 @@ using System;
 using UnityEditor;
 
 
-namespace DragonResonance.Editor.Attributes
+namespace Praenaris.Editor.Attributes
 {
 	[CustomPropertyDrawer(typeof(TypeFilterAttribute))]
 	public class TypeFilterDrawer : ADropdownArrayAttributeDrawer
