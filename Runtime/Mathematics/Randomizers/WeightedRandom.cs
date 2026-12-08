@@ -1,9 +1,7 @@
 using DragonResonance.Extensions;
+using DragonResonance.Logging;
 using System.Collections.Generic;
 using System.Linq;
-using System;
-using DragonResonance.Logging;
-using UnityEngine;
 using UnityRandom = UnityEngine.Random;
 
 
@@ -86,7 +84,7 @@ namespace Praenaris.Mathematics.Randomizers
 					}
 				}
 				else {
-					HLogger.LogWarning($"No item has any weight, returning the default");
+					Log.Warning($"No item has any weight, returning the default");
 				}
 				return lastWeightedItem;
 			}

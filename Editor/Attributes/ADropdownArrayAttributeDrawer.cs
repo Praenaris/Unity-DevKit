@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEngine;
 
 
-namespace DragonResonance.Editor.Attributes
+namespace Praenaris.Editor.Attributes
 {
 	public class ADropdownArrayAttributeDrawer : PropertyDrawer
 	{
