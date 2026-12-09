@@ -17,6 +17,7 @@ namespace DragonResonance.Extensions
 
 			public static bool IsEven(this int testValue) => ((testValue & 1) == 0);
 			public static bool IsOdd(this int testValue) => !IsEven(testValue);
+			public static bool IsMultipleOf(this int testValue, int divisor) => ((testValue % divisor) == 0);
 
 			public static bool IsBetween(this int testValue, int minInclusive, int maxExclusive) =>
 				((testValue >= minInclusive) && (testValue < maxExclusive));
