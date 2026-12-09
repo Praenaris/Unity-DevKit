@@ -27,6 +27,9 @@ namespace DragonResonance.Extensions
 
 		#region Operations
 
+			public static float Pow2(this float value) => (value * value);
+			public static float Pow3(this float value) => (value * value * value);
+
 			public static float Complementary(this float value) => (1f - value);
 			public static float Clamp(this float value, Vector2 range) => Clamp(value, range.x, range.y);
 			public static float Clamp(this float value, float min, float max) => Mathf.Clamp(value, min, max);
