@@ -11,12 +11,14 @@ namespace Praenaris.Mathematics.Randomizers
 	{
 		private readonly Dictionary<T, float> _items = new();
 		private float _cachedTotalWeight = 0f;
+		private T _latestResult = default;
+		private bool _hasLatestResult = false;
 
 
 		#region Constructors
 
 			public WeightedRandom() { }
-			public WeightedRandom(T item, float weight = 1f) => Add(item, weight);
+			public WeightedRandom(T item, float weight) => Add(item, weight);
 			public WeightedRandom(KeyValuePair<T, float> itemPair) => Add(itemPair);
 			public WeightedRandom(IEnumerable<KeyValuePair<T, float>> itemPairs) => Add(itemPairs);
 
@@ -37,7 +39,7 @@ namespace Praenaris.Mathematics.Randomizers
 				return Add(itemPair.Key, itemPair.Value);
 			}
 
-			public WeightedRandom<T> Add(T item, float weight = 1f)
+			public WeightedRandom<T> Add(T item, float weight)
 			{
 				_items.AddOrSet(item, weight.ClampLowerZero());
 				RecomputeTotalWeight();
@@ -63,30 +65,37 @@ namespace Praenaris.Mathematics.Randomizers
 			public WeightedRandom<T> Clear()
 			{
 				_items.Clear();
+				_latestResult = default;
+				_hasLatestResult = false;
 				RecomputeTotalWeight();
 				return this;
 			}
 
 
-			public T Next()
+			public T Next(bool unrepeated = false)
 			{
-				float roll = (UnityRandom.value * _cachedTotalWeight);
+				bool isExcludingLatest = (unrepeated && _hasLatestResult && this.WeightedItems.Count().IsPositive());
+				float excludedWeight = ((isExcludingLatest && _items.TryGetValue(_latestResult, out float lastWeight)) ? lastWeight : 0f);
+				float roll = (UnityRandom.value * (_cachedTotalWeight - excludedWeight));
 				float cumulativeWeight = 0f;
-				T lastWeightedItem = default;
+				T latestWeightedItem = default;
 
 				if (_cachedTotalWeight > 0f) {
 					foreach (KeyValuePair<T, float> itemPair in _items) {
 						if (itemPair.Value <= 0f) continue;
+						if (isExcludingLatest && EqualityComparer<T>.Default.Equals(itemPair.Key, _latestResult)) continue;
 						cumulativeWeight += itemPair.Value;
-						lastWeightedItem = itemPair.Key;
+						latestWeightedItem = itemPair.Key;
 						if (roll < cumulativeWeight)
-							return lastWeightedItem;
+							break;
 					}
+					_latestResult = latestWeightedItem;
+					_hasLatestResult = true;
 				}
 				else {
 					Log.Warning($"No item has any weight, returning the default");
 				}
-				return lastWeightedItem;
+				return latestWeightedItem;
 			}
 
 		#endregion
