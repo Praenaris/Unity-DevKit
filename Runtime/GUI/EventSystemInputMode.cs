@@ -1,6 +1,7 @@
 #if ENABLE_INPUT_SYSTEM
 
 
+using DragonResonance.Attributes;
 using DragonResonance.Behaviours;
 using DragonResonance.Extensions;
 using UnityEngine.EventSystems;
@@ -17,16 +18,15 @@ namespace Praenaris.GUI
 	{
 		[SerializeField] [Min(1f)] private float _pointerMovePixelsThreshold = 2f;
 
-		public UnityEvent OnNavigationMode = null;
-		public UnityEvent OnPointerMode = null;
-
-
-		private bool _navigationMode = false;
+		[ReadOnly] [SerializeField] private bool _navigationMode = false;
+		//[ReadOnly] [SerializeField] private GameObject _lastSelected = null;
 		private Mouse _currentMouse = null;
 		private Touchscreen _currentTouchscreen = null;
 		private Keyboard _currentKeyboard = null;
 		private Gamepad _currentGamepad = null;
-		//[ReadOnly] [SerializeField] private GameObject _lastSelected = null;
+
+		public UnityEvent OnNavigationMode = null;
+		public UnityEvent OnPointerMode = null;
 
 
 		#region Events
@@ -129,19 +129,22 @@ namespace Praenaris.GUI
 
 			public bool IsNavigationMode => _navigationMode;
 			public bool IsPointerMode => !_navigationMode;
-			private bool HasPointerHardware => ((Mouse.current != null) || (Touchscreen.current != null));
-			private bool HasNavigationHardware => ((Keyboard.current != null) || (Gamepad.current != null));
+			private bool HasPointerHardware => (((_currentMouse = Mouse.current) != null) || ((_currentTouchscreen = Touchscreen.current) != null));
+			private bool HasNavigationHardware => (((_currentKeyboard = Keyboard.current) != null) || ((_currentGamepad = Gamepad.current) != null));
 
 			private bool IsPointerActive
 			{
 				get {
-					_currentMouse = Mouse.current;
-					if ((_currentMouse.delta.ReadValue().sqrMagnitude > _pointerMovePixelsThreshold.Pow2()) || _currentMouse.leftButton.wasPressedThisFrame || _currentMouse.rightButton.wasPressedThisFrame)
-						return true;
+					if (_currentMouse != null)
+						if ((_currentMouse.delta.ReadValue().sqrMagnitude > _pointerMovePixelsThreshold.Pow2()) ||
+						    _currentMouse.leftButton.wasPressedThisFrame ||
+						    _currentMouse.middleButton.wasPressedThisFrame ||
+						    _currentMouse.rightButton.wasPressedThisFrame)
+							return true;
 
-					_currentTouchscreen = Touchscreen.current;
-					if (_currentTouchscreen.primaryTouch.press.wasPressedThisFrame)
-						return true;
+					if (_currentTouchscreen != null)
+						if (_currentTouchscreen.primaryTouch.press.wasPressedThisFrame)
+							return true;
 
 					return false;
 				}
@@ -150,13 +153,17 @@ namespace Praenaris.GUI
 			private bool IsNavigationActive
 			{
 				get {
-					_currentKeyboard = Keyboard.current;
-					if (_currentKeyboard.enterKey.wasPressedThisFrame || _currentKeyboard.spaceKey.wasPressedThisFrame || _currentKeyboard.escapeKey.wasPressedThisFrame)
-						return true;
+					if (_currentKeyboard != null)
+						if (_currentKeyboard.anyKey.wasPressedThisFrame)
+							return true;
 
-					_currentGamepad = Gamepad.current;
-					if (_currentGamepad.startButton.wasPressedThisFrame || _currentGamepad.buttonNorth.wasPressedThisFrame || _currentGamepad.buttonEast.wasPressedThisFrame || _currentGamepad.buttonSouth.wasPressedThisFrame || _currentGamepad.buttonWest.wasPressedThisFrame)
-						return true;
+					if (_currentGamepad != null)
+						if (_currentGamepad.startButton.wasPressedThisFrame ||
+						    _currentGamepad.buttonNorth.wasPressedThisFrame ||
+						    _currentGamepad.buttonEast.wasPressedThisFrame ||
+						    _currentGamepad.buttonSouth.wasPressedThisFrame ||
+						    _currentGamepad.buttonWest.wasPressedThisFrame)
+							return true;
 
 					return false;
 				}
