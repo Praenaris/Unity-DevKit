@@ -13,29 +13,29 @@ namespace Praenaris.GUI
 	[DisallowMultipleComponent]
 	public class AutoReselection : PossumBehaviour
 	{
-		[SerializeField] private Selectable _preferredSelectable = null;
-		[ReadOnly] [SerializeField] private Selectable _lastSelectable = null;
+		[SerializeField] private GameObject _preferredSelection = null;
+		[ReadOnly] [SerializeField] private GameObject _lastSelection = null;
 
-		private static readonly List<AutoReselection> _stack = new();
-		private List<Selectable> _childSelectables = new();
+		private static readonly List<AutoReselection> _reselectionStack = new();
+		private List<GameObject> _childSelectables = new();
 
 
 		#region Events
 
 			[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-			private static void ClearStack() => _stack.Clear();
+			private static void ClearStack() => _reselectionStack.Clear();
 
 			private void Reset()
 			{
 				RefreshChildSelectables();
-				_preferredSelectable = _childSelectables.FirstOrDefault();
+				_preferredSelection = _childSelectables.FirstOrDefault();
 			}
 
 
 			private void OnEnable()
 			{
-				_stack.Remove(this);
-				_stack.Add(this);
+				_reselectionStack.Remove(this);
+				_reselectionStack.Add(this);
 
 				#if ENABLE_INPUT_SYSTEM
 					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
@@ -59,11 +59,9 @@ namespace Praenaris.GUI
 
 			private void LateUpdate()
 			{
-				if (EventSystem.current == null) return;
-				if (EventSystem.current.currentSelectedGameObject == null) return;
-
-				if (EventSystem.current.currentSelectedGameObject.TryGetComponent(out Selectable selectable) && _childSelectables.Contains(selectable))
-					_lastSelectable = selectable;
+				if (this.CurrentSelectedGameObject == null) return;
+				if (_childSelectables.Contains(this.CurrentSelectedGameObject))
+					_lastSelection = this.CurrentSelectedGameObject;
 			}
 
 		#endregion
@@ -76,24 +74,23 @@ namespace Praenaris.GUI
 			{
 				_childSelectables.Clear();
 				foreach (Transform child in base.children)
-					if (child.TryGetComponent(out Selectable selectable))
-						_childSelectables.Add(selectable);
+					if (child.TryGetComponent(out Selectable _))
+						_childSelectables.Add(child.gameObject);
 			}
 
 			[ContextMenu(nameof(Reselect))]
 			public void Reselect()
 			{
-				if (GetLatest() != this) return;
-				if (EventSystem.current == null) return;
-				if (IsSelectable(EventSystem.current.currentSelectedGameObject)) return;
+				if (GetLastReselection(true) != this) return;
+				if (IsSelectable(this.CurrentSelectedGameObject)) return;
 
 				RefreshChildSelectables();
-				Selectable target = ((IsSelectable(_lastSelectable) && _childSelectables.Contains(_lastSelectable)) ? _lastSelectable :
-					IsSelectable(_preferredSelectable) ? _preferredSelectable :
+				GameObject target = ((IsSelectable(_lastSelection) && _childSelectables.Contains(_lastSelection)) ? _lastSelection :
+					IsSelectable(_preferredSelection) ? _preferredSelection :
 					_childSelectables.FirstOrDefault(IsSelectable));
 				if (target != null) {
-					EventSystem.current.SetSelectedGameObject(target.gameObject);
-					_lastSelectable = target;
+					EventSystem.current.SetSelectedGameObject(target);
+					_lastSelection = target;
 				}
 			}
 
@@ -107,14 +104,19 @@ namespace Praenaris.GUI
 			private static bool IsSelectable(GameObject gameObject) =>
 				((gameObject != null) && gameObject.TryGetComponent(out Selectable selectable) && IsSelectable(selectable));
 			private static bool IsSelectable(Selectable selectable) =>
-				((selectable != null) && selectable.IsActive() && selectable.IsInteractable());
+				(selectable.IsActive() && selectable.IsInteractable());
 
-			private static AutoReselection GetLatest()
+			private static AutoReselection GetLastReselection(bool purgeNulls)
 			{
-				while (!_stack.IsEmpty() && !IsValid(_stack.Last()))
-					_stack.RemoveAt(_stack.LastIndex());
+				if (purgeNulls)
+					while (!_reselectionStack.IsEmpty() && (_reselectionStack.Last() == null))
+						_reselectionStack.RemoveAt(_reselectionStack.LastIndex());
 
-				return _stack.LastOrDefault();
+				for (int reselectionIndex = _reselectionStack.LastIndex(); reselectionIndex >= 0; reselectionIndex--)
+					if (IsValid(_reselectionStack[reselectionIndex]))
+						return _reselectionStack[reselectionIndex];
+
+				return null;
 			}
 
 		#endregion
@@ -122,8 +124,9 @@ namespace Praenaris.GUI
 
 		#region Properties
 
-			public Selectable PreferredSelectable => _preferredSelectable;
-			public IReadOnlyList<Selectable> ChildSelectables => _childSelectables;
+			public GameObject CurrentSelectedGameObject => EventSystem.current.currentSelectedGameObject;
+			public GameObject PreferredSelection => _preferredSelection;
+			public IReadOnlyList<GameObject> ChildSelectables => _childSelectables;
 
 		#endregion
 	}
