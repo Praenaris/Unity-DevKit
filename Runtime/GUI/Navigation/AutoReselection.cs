@@ -85,7 +85,7 @@ namespace Praenaris.GUI
 			{
 				if (GetLatest() != this) return;
 				if (EventSystem.current == null) return;
-				if (EventSystem.current.currentSelectedGameObject != null) return;
+				if (IsSelectable(EventSystem.current.currentSelectedGameObject)) return;
 
 				RefreshChildSelectables();
 				Selectable target = ((IsSelectable(_lastSelectable) && _childSelectables.Contains(_lastSelectable)) ? _lastSelectable :
@@ -105,7 +105,7 @@ namespace Praenaris.GUI
 			private static bool IsValid(AutoReselection reselection) => ((reselection != null) && reselection.isActiveAndEnabled);
 
 			private static bool IsSelectable(GameObject gameObject) =>
-				(gameObject.TryGetComponent(out Selectable selectable) && IsSelectable(selectable));
+				((gameObject != null) && gameObject.TryGetComponent(out Selectable selectable) && IsSelectable(selectable));
 			private static bool IsSelectable(Selectable selectable) =>
 				((selectable != null) && selectable.IsActive() && selectable.IsInteractable());
 

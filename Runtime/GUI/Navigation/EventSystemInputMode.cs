@@ -33,7 +33,7 @@ namespace Praenaris.GUI
 
 			private void Start() => _navigationMode = !this.HasPointerHardware;	// No mouse nor touchscreen -> Navigation Mode
 
-			private void Update()
+			private void LateUpdate()
 			{
 				if (_navigationMode) {
 					if (this.HasPointerHardware && this.IsPointerActive)
