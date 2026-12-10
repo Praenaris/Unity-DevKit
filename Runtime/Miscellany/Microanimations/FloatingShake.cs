@@ -2,49 +2,49 @@ using DragonResonance.Behaviours;
 using UnityEngine;
 
 
-namespace DragonResonance.Miscellany
+namespace Praenaris.Miscellany
 {
-	public class FloatingBob : PossumBehaviour
+	public class FloatingShake : PossumBehaviour
 	{
-		private const float TAU = (2f * Mathf.PI);
+		private const float SeedRange = 1000f;
 
+		[SerializeField] private Transform _transform = null;
+		[SerializeField] private Vector3 _axisAmplitudes = Vector3.one;
+		[SerializeField] [Min(0f)] private float _frequency = 10f;
 		[SerializeField] [Min(0f)] private float _amplitude = 0.05f;
-		[SerializeField] [Min(0.01f)] private float _period = 3f;
 
-		private Transform _transform = null;
-		private float _angularFrequency = 0f;
-		private float _phase = 0f;
-		private float _offset = 0f;
+		private Vector3 _axisSeeds = Vector3.zero;
+		private Vector3 _axisOffsets = Vector3.zero;
 
 
 		#region Events
 
 		#if UNITY_EDITOR
-			private void OnValidate() => CacheAngularFrequency();
+			private void Reset() => _transform = base.transform;
 		#endif
 
-			private void Awake()
+			private void Awake() => _axisSeeds = new Vector3(RandomSeed(), RandomSeed(), RandomSeed());
+			private void OnDisable() => ApplyOffset(Vector3.zero);
+
+			private void Update()
 			{
-				_transform = base.transform;
-				_phase = (Random.value * TAU);
-				CacheAngularFrequency();
+				float time = (Time.time * _frequency);
+				Vector3 noise = new(Noise(time, _axisSeeds.x), Noise(time, _axisSeeds.y), Noise(time, _axisSeeds.z));
+				ApplyOffset(_amplitude * Vector3.Scale(noise, _axisAmplitudes));
 			}
-
-			private void OnDisable() => ApplyOffset(0f);
-
-			private void Update() => ApplyOffset(Mathf.Sin((Time.time * _angularFrequency) + _phase) * _amplitude);
 
 		#endregion
 
 
 		#region Privates
 
-			private void CacheAngularFrequency() => _angularFrequency = (TAU / _period);
+			private static float RandomSeed() => (Random.value * SeedRange);
+			private static float Noise(float time, float seed) => ((Mathf.PerlinNoise(time, seed) * 2f) - 1f);	// Noise [0, 1], doubled to [0, 2], centered to [-1, 1]
 
-			private void ApplyOffset(float offset)
+			private void ApplyOffset(Vector3 offset)
 			{
-				_transform.localPosition += (Vector3.up * (offset - _offset));
-				_offset = offset;
+				_transform.localPosition += (offset - _axisOffsets);
+				_axisOffsets = offset;
 			}
 
 		#endregion
