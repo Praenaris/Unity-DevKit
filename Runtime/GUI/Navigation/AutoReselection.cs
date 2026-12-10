@@ -1,5 +1,6 @@
 using DragonResonance.Attributes;
 using DragonResonance.Behaviours;
+using DragonResonance.Extensions;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.EventSystems;
@@ -15,10 +16,14 @@ namespace Praenaris.GUI
 		[SerializeField] private Selectable _preferredSelectable = null;
 		[ReadOnly] [SerializeField] private Selectable _lastSelectable = null;
 
+		private static readonly List<AutoReselection> _stack = new();
 		private List<Selectable> _childSelectables = new();
 
 
 		#region Events
+
+			[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+			private static void ClearStack() => _stack.Clear();
 
 			private void Reset()
 			{
@@ -27,21 +32,24 @@ namespace Praenaris.GUI
 			}
 
 
-		#if ENABLE_INPUT_SYSTEM
 			private void OnEnable()
 			{
+				_stack.Remove(this);
+				_stack.Add(this);
+
+				#if ENABLE_INPUT_SYSTEM
 					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
 						inputMode.OnNavigationMode.AddListener(Reselect);
+				#endif
 			}
-		#endif
 
-		#if ENABLE_INPUT_SYSTEM
 			private void OnDisable()
 			{
-				if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
-					inputMode.OnNavigationMode.RemoveListener(Reselect);
+				#if ENABLE_INPUT_SYSTEM
+					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
+						inputMode.OnNavigationMode.RemoveListener(Reselect);
+				#endif
 			}
-		#endif
 
 
 			private void Start()
@@ -75,6 +83,7 @@ namespace Praenaris.GUI
 			[ContextMenu(nameof(Reselect))]
 			public void Reselect()
 			{
+				if (GetLatest() != this) return;
 				if (EventSystem.current == null) return;
 				if (EventSystem.current.currentSelectedGameObject != null) return;
 
@@ -93,10 +102,20 @@ namespace Praenaris.GUI
 
 		#region Privates
 
+			private static bool IsValid(AutoReselection reselection) => ((reselection != null) && reselection.isActiveAndEnabled);
+
 			private static bool IsSelectable(GameObject gameObject) =>
 				(gameObject.TryGetComponent(out Selectable selectable) && IsSelectable(selectable));
 			private static bool IsSelectable(Selectable selectable) =>
 				((selectable != null) && selectable.IsActive() && selectable.IsInteractable());
+
+			private static AutoReselection GetLatest()
+			{
+				while (!_stack.IsEmpty() && !IsValid(_stack.Last()))
+					_stack.RemoveAt(_stack.LastIndex());
+
+				return _stack.LastOrDefault();
+			}
 
 		#endregion
 
