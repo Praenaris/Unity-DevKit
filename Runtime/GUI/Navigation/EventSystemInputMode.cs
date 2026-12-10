@@ -25,8 +25,10 @@ namespace Praenaris.GUI
 		private Keyboard _currentKeyboard = null;
 		private Gamepad _currentGamepad = null;
 
-		public UnityEvent OnNavigationMode = null;
-		public UnityEvent OnPointerMode = null;
+		public UnityEvent OnNavigationModeActivity = null;
+		public UnityEvent OnNavigationModeSwitch = null;
+		public UnityEvent OnPointerModeActivity = null;
+		public UnityEvent OnPointerModeSwitch = null;
 
 
 		#region Events
@@ -35,14 +37,10 @@ namespace Praenaris.GUI
 
 			private void LateUpdate()
 			{
-				if (_navigationMode) {
-					if (this.HasPointerHardware && this.IsPointerActive)
-						SwitchToPointerMode();
-				}
-				else {
-					if (this.HasNavigationHardware && this.IsNavigationActive)
-						SwitchToNavigationMode();
-				}
+				if (this.HasPointerHardware && this.IsPointerActive)
+					ActivatePointerMode();
+				if (this.HasNavigationHardware && this.IsNavigationActive)
+					ActivateNavigationMode();
 			}
 
 			/*private void PerformNavigationCallback(InputAction.CallbackContext _)
@@ -57,18 +55,20 @@ namespace Praenaris.GUI
 
 		#region Publics
 
-			public void SwitchToNavigationMode()
+			public void ActivateNavigationMode()
 			{
+				OnNavigationModeActivity?.Invoke();
 				if (_navigationMode) return;
 				_navigationMode = true;
-				OnNavigationMode?.Invoke();
+				OnNavigationModeSwitch?.Invoke();
 			}
 
-			public void SwitchToPointerMode()
+			public void ActivatePointerMode()
 			{
+				OnPointerModeActivity?.Invoke();
 				if (!_navigationMode) return;
 				_navigationMode = false;
-				OnPointerMode?.Invoke();
+				OnPointerModeSwitch?.Invoke();
 			}
 
 			/*public bool CheckIfCurrentlySelecting()
@@ -129,8 +129,8 @@ namespace Praenaris.GUI
 
 			public bool IsNavigationMode => _navigationMode;
 			public bool IsPointerMode => !_navigationMode;
-			private bool HasPointerHardware => (((_currentMouse = Mouse.current) != null) || ((_currentTouchscreen = Touchscreen.current) != null));
-			private bool HasNavigationHardware => (((_currentKeyboard = Keyboard.current) != null) || ((_currentGamepad = Gamepad.current) != null));
+			private bool HasPointerHardware => (((_currentMouse = Mouse.current) != null) | ((_currentTouchscreen = Touchscreen.current) != null));
+			private bool HasNavigationHardware => (((_currentKeyboard = Keyboard.current) != null) | ((_currentGamepad = Gamepad.current) != null));
 
 			private bool IsPointerActive
 			{
@@ -160,9 +160,13 @@ namespace Praenaris.GUI
 					if (_currentGamepad != null)
 						if (_currentGamepad.startButton.wasPressedThisFrame ||
 						    _currentGamepad.buttonNorth.wasPressedThisFrame ||
-						    _currentGamepad.buttonEast.wasPressedThisFrame ||
+						    _currentGamepad.buttonWest.wasPressedThisFrame ||
 						    _currentGamepad.buttonSouth.wasPressedThisFrame ||
-						    _currentGamepad.buttonWest.wasPressedThisFrame)
+						    _currentGamepad.buttonEast.wasPressedThisFrame ||
+						    _currentGamepad.dpad.up.wasPressedThisFrame ||
+						    _currentGamepad.dpad.left.wasPressedThisFrame ||
+						    _currentGamepad.dpad.down.wasPressedThisFrame ||
+						    _currentGamepad.dpad.right.wasPressedThisFrame)
 							return true;
 
 					return false;

@@ -39,7 +39,7 @@ namespace Praenaris.GUI
 
 				#if ENABLE_INPUT_SYSTEM
 					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
-						inputMode.OnNavigationMode.AddListener(Reselect);
+						inputMode.OnNavigationModeActivity.AddListener(Reselect);
 				#endif
 			}
 
@@ -47,7 +47,7 @@ namespace Praenaris.GUI
 			{
 				#if ENABLE_INPUT_SYSTEM
 					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
-						inputMode.OnNavigationMode.RemoveListener(Reselect);
+						inputMode.OnNavigationModeActivity.RemoveListener(Reselect);
 				#endif
 			}
 
@@ -72,10 +72,18 @@ namespace Praenaris.GUI
 			[ContextMenu(nameof(RefreshChildSelectables))]
 			public void RefreshChildSelectables()
 			{
+				void CollectSelectables(Transform parent)
+				{
+					foreach (Transform child in parent.GetChildren()) {
+						if (child.TryGetComponent(out AutoReselection _)) continue;
+						if (child.TryGetComponent(out Selectable _))
+							_childSelectables.Add(child.gameObject);
+						CollectSelectables(child);
+					}
+				}
+
 				_childSelectables.Clear();
-				foreach (Transform child in base.children)
-					if (child.TryGetComponent(out Selectable _))
-						_childSelectables.Add(child.gameObject);
+				CollectSelectables(base.transform);
 			}
 
 			[ContextMenu(nameof(Reselect))]
@@ -99,7 +107,8 @@ namespace Praenaris.GUI
 
 		#region Privates
 
-			private static bool IsValid(AutoReselection reselection) => ((reselection != null) && reselection.isActiveAndEnabled);
+			private static bool IsValid(AutoReselection reselection) =>
+				((reselection != null) && reselection.isActiveAndEnabled && reselection.ChildSelectables.Any(IsSelectable));
 
 			private static bool IsSelectable(GameObject gameObject) =>
 				((gameObject != null) && gameObject.TryGetComponent(out Selectable selectable) && IsSelectable(selectable));
