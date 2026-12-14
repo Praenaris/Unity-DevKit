@@ -24,6 +24,12 @@ namespace Praenaris.Extensions
 				source.transform.position = position;
 			}
 
+			public static void RedirectPhysically(this Rigidbody source, Quaternion rotation)
+			{
+				source.rotation = rotation;
+				source.transform.rotation = rotation;
+			}
+
 		#endregion
 
 

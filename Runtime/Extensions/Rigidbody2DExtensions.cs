@@ -16,6 +16,12 @@ namespace Praenaris.Extensions
 				source.transform.position = position;
 			}
 
+			public static void RedirectPhysically(this Rigidbody2D source, Quaternion rotation)
+			{
+				source.rotation = rotation.eulerAngles.z;	// No Quaternion2D, so only Z is used
+				source.transform.rotation = rotation;
+			}
+
 		#endregion
 
 
