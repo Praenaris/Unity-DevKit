@@ -65,10 +65,16 @@ namespace Praenaris.Input
 					}
 
 					bool required = requiredMapNames.Contains(mapName);
-					if (required && !map.enabled)
+					if (required && !map.enabled) {
+						Log($"Enabling {map.name} input map...");
 						map.Enable();
-					else if (!required && map.enabled)
+					}
+					else if (!required && map.enabled) {
+						Log($"Disabling {map.name} input map...");
 						map.Disable();
+					}
+					else if (required)
+						Log($"Keeping {map.name} input map enabled");
 				}
 			}
 
