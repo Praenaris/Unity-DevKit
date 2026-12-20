@@ -2,6 +2,7 @@
     "name": "Praenaris.DevKit",
     "rootNamespace": "Praenaris",
     "references": [
+        "DevLocker.Utils.SceneReference",
         "Unity.InputSystem",
         "Unity.Netcode.Runtime",
         "Unity.TextMeshPro"
@@ -15,6 +16,11 @@
     "defineConstraints": [],
     "versionDefines": [
         {
+            "name": "com.unity.netcode.gameobjects",
+            "expression": "",
+            "define": "UNITY_NGO"
+        },
+        {
             "name": "com.unity.render-pipelines.universal",
             "expression": "",
             "define": "UNITY_URP"
@@ -25,14 +31,14 @@
             "define": "UNITY_HDRP"
         },
         {
-            "name": "com.unity.netcode.gameobjects",
-            "expression": "",
-            "define": "UNITY_NGO"
-        },
-        {
             "name": "com.unity.ugui",
             "expression": "",
             "define": "TEXTMESHPRO"
+        },
+        {
+            "name": "devlocker.utils.scenereference",
+            "expression": "",
+            "define": "SCENE_REFERENCE"
         }
     ],
     "noEngineReferences": false

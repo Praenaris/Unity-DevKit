@@ -43,12 +43,12 @@ When running in a cloud session (Claude Code on the web, or any session that was
 
 | asmdef | Contents | Notes |
 | --- | --- | --- |
-| `Praenaris.DevKit.asmdef` (root) | `Runtime/**` **and** every `Editor/**` folder except `Editor/Tools/` | `rootNamespace: Praenaris`, `autoReferenced: true`. References `Unity.InputSystem`, `Unity.Netcode.Runtime`, `Unity.TextMeshPro`. |
+| `Praenaris.DevKit.asmdef` (root) | `Runtime/**` **and** every `Editor/**` folder except `Editor/Tools/` | `rootNamespace: Praenaris`, `autoReferenced: true`. References `DevLocker.Utils.SceneReference`, `Unity.InputSystem`, `Unity.Netcode.Runtime`, `Unity.TextMeshPro`. |
 | `Editor/Tools/Praenaris.DevKit.Editor.Tools.asmdef` | `Editor/Tools/**` (the Editor windows) | Editor-only, `autoReferenced: false`, references DevKit + `UnityEngine.UI`. |
 
 Consequences:
 - Because most of `Editor/` compiles into the **runtime** assembly, every file there is wrapped whole in `#if UNITY_EDITOR` (first line, two blank lines, usings… then `#endif` two blank lines after the namespace's closing `}`, and two more before the footer). A new file anywhere under `Editor/` outside `Editor/Tools/` must do the same or player builds break. Files under `Editor/Tools/` are mostly wrapped too, by convention, though their asmdef already makes them Editor-only.
-- Optional-package code is gated by the asmdef's `versionDefines`: `UNITY_NGO` (Netcode, e.g. `OpossumBehaviour`, `NetworkPhysicsRigidbody`), `UNITY_URP`, `UNITY_HDRP`. Input System code uses `ENABLE_INPUT_SYSTEM`. New code using an optional package needs such a guard.
+- Optional-package code is gated by the asmdef's `versionDefines`: `UNITY_NGO` (Netcode, e.g. `OpossumBehaviour`, `NetworkPhysicsRigidbody`), `UNITY_URP`, `UNITY_HDRP`, `SCENE_REFERENCE` (OpenUPM `devlocker.utils.scenereference`, e.g. `SceneActionMaps`, which keeps enabled the action maps any loaded scene asks for and disables the rest of the listed ones). Input System code uses `ENABLE_INPUT_SYSTEM`. New code using an optional package needs such a guard.
 - Other defines used in code: `ENABLE_LOGGING` (the whole `Log` API is `[Conditional("ENABLE_LOGGING")]`), `DEMO_BUILD`, `OUTPUT_BUILD_PROPERTIES`, toggled from the Editor's **Build/** menu (`Editor/Building/*Toggler.cs`, on top of `BuildDefines`). `TEST_INTEGRATION` gates the whole `Runtime/Integration/` Steam/EOS façade (namespace `PossumScream.Integration`), which is therefore compiled out by default; `DISABLESTEAMWORKS` / `EOS_DISABLE` gate inside it.
 - `Resources/Spinbox.prefab` sits in a `Resources/` folder, so it ships in the build of every project that installs the package.
 
