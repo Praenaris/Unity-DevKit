@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 using UnityEngine;
 
 
-namespace Praenaris.GUI
+namespace Praenaris.Input
 {
 	[DisallowMultipleComponent]
 	[RequireComponent(typeof(EventSystem))]

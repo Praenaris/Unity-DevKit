@@ -33,7 +33,17 @@ A Unity extension package that enhances the development workflow with improved b
 
 ## Dependencies
 
+### Mandatory
+
 - None.
+
+### Optional
+
+- Input System (Unity Registry): [```com.unity.inputsystem```](https://docs.unity3d.com/Packages/com.unity.inputsystem@latest)
+- Netcode for GameObjects (Unity Registry): [```com.unity.netcode.gameobjects```](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@latest)
+- SceneReference (OpenUPM): [```https://openupm.com/packages/devlocker.utils.scenereference/```](https://openupm.com/packages/devlocker.utils.scenereference/)
+
+> Each one enables parts of the package that need it once installed.
 
 
 ## Issues
