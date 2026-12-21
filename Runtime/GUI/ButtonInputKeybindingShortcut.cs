@@ -12,7 +12,7 @@ using UnityEngine;
 namespace Praenaris.GUI
 {
 	[RequireComponent(typeof(Button))]
-	public class ButtonInputShortcut : PossumBehaviour
+	public class ButtonInputKeybindingShortcut : PossumBehaviour
 	{
 		[SerializeField] private bool _autoEnableInput = false;
 		[SerializeField] private bool _autoDisableInput = false;
