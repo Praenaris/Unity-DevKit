@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace Praenaris.Input
 {
-	public class SceneActionMapsManager : PossumBehaviour
+	public class InputMapsSceneMapper : PossumBehaviour
 	{
 		[SerializeField] private bool _useSpecificActions = false;
 		[ShowIf(nameof(_useSpecificActions))] [SerializeField] private InputActionAsset _actions = null;
