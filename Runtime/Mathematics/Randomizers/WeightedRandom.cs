@@ -74,7 +74,7 @@ namespace Praenaris.Mathematics.Randomizers
 
 			public T Next(bool unrepeated = false)
 			{
-				bool isExcludingLatest = (unrepeated && _hasLatestResult && this.WeightedItems.Count().IsPositive());
+				bool isExcludingLatest = (unrepeated && _hasLatestResult && (this.WeightedItems.Count() > 1));
 				float excludedWeight = ((isExcludingLatest && _items.TryGetValue(_latestResult, out float lastWeight)) ? lastWeight : 0f);
 				float roll = (UnityRandom.value * (_cachedTotalWeight - excludedWeight));
 				float cumulativeWeight = 0f;
