@@ -18,7 +18,7 @@ namespace Praenaris.GUI
 		[ReadOnly] [SerializeField] private GameObject _lastSelection = null;
 
 		private static readonly List<AutoReselection> _reselectionStack = new();
-		private List<GameObject> _childSelectables = new();
+		private readonly List<GameObject> _childSelectables = new();
 
 
 		#region Events
@@ -39,14 +39,15 @@ namespace Praenaris.GUI
 				_reselectionStack.Add(this);
 
 				#if ENABLE_INPUT_SYSTEM
-					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
-						inputMode.OnNavigationModeActivity.AddListener(Reselect);
+					ListenToInputMode();
+					EventSystemInputMode.OnInstanced += ListenToInputMode;
 				#endif
 			}
 
 			private void OnDisable()
 			{
 				#if ENABLE_INPUT_SYSTEM
+					EventSystemInputMode.OnInstanced -= ListenToInputMode;
 					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
 						inputMode.OnNavigationModeActivity.RemoveListener(Reselect);
 				#endif
@@ -107,6 +108,15 @@ namespace Praenaris.GUI
 
 
 		#region Privates
+
+			#if ENABLE_INPUT_SYSTEM
+			private void ListenToInputMode()
+			{
+				if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
+					inputMode.OnNavigationModeActivity.AddListener(Reselect);
+			}
+			#endif
+
 
 			private static bool IsValid(AutoReselection reselection) =>
 				((reselection != null) && reselection.isActiveAndEnabled && reselection.ChildSelectables.Any(IsSelectable));
