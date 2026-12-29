@@ -57,6 +57,11 @@ namespace Praenaris.GUI
 			private void Start()
 			{
 				RefreshChildSelectables();
+
+				#if ENABLE_INPUT_SYSTEM
+					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode) && inputMode.IsNavigationMode)
+						Reselect();
+				#endif
 			}
 
 			private void LateUpdate()
