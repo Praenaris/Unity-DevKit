@@ -35,7 +35,7 @@ namespace Praenaris.GUI
 
 			private void OnEnable()
 			{
-				_reselectionStack.Remove(this);
+				_reselectionStack.Remove(this);	// In case of leftovers
 				_reselectionStack.Add(this);
 
 				#if ENABLE_INPUT_SYSTEM
@@ -46,10 +46,11 @@ namespace Praenaris.GUI
 
 			private void OnDisable()
 			{
+				_reselectionStack.Remove(this);
+
 				#if ENABLE_INPUT_SYSTEM
 					EventSystemInputMode.OnInstanced -= ListenToInputMode;
-					if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
-						inputMode.OnNavigationModeActivity.RemoveListener(Reselect);
+					UnlistenToInputMode();
 				#endif
 			}
 
@@ -119,6 +120,14 @@ namespace Praenaris.GUI
 			{
 				if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
 					inputMode.OnNavigationModeActivity.AddListener(Reselect);
+			}
+			#endif
+
+			#if ENABLE_INPUT_SYSTEM
+			private void UnlistenToInputMode()
+			{
+				if (EventSystemInputMode.TryGetInstance(out EventSystemInputMode inputMode))
+					inputMode.OnNavigationModeActivity.RemoveListener(Reselect);
 			}
 			#endif
 
